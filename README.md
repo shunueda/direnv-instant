@@ -19,7 +19,7 @@ it if needed.
 
 Supported shells: bash, zsh, fish, nushell.
 Supported multiplexers: tmux, zellij, wezterm, kitty (kitty needs the
-home-manager module), herdr.
+home-manager module), ghostty, herdr.
 
 If you use Nix, pair this with
 [nix-direnv](https://github.com/nix-community/nix-direnv). It caches Nix

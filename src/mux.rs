@@ -21,6 +21,7 @@ pub enum Multiplexer {
     Zellij,
     Wezterm,
     Kitty,
+    Ghostty,
     Herdr,
 }
 
@@ -36,6 +37,10 @@ impl Multiplexer {
 
         if env::var("TERM_PROGRAM").is_ok_and(|x| x == "WezTerm") {
             return Some(Self::Wezterm);
+        }
+
+        if env::var("TERM_PROGRAM").is_ok_and(|x| x == "ghostty") {
+            return Some(Self::Ghostty);
         }
 
         if env::var(KITTY_VAR).is_ok() {
@@ -87,6 +92,10 @@ impl Multiplexer {
                 command = Command::new("kitty");
                 command.args(["@", "--to", kitty_listen_on.as_str()]);
                 command.arg("launch").args(kitty_launch_args());
+            }
+            Multiplexer::Ghostty => {
+                command = Command::new("ghostty");
+                command.args(["+split", "--direction", "down", "--size", PANE_HEIGHT]);
             }
         }
 
