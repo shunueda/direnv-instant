@@ -22,6 +22,7 @@ pub enum Multiplexer {
     Wezterm,
     Kitty,
     Herdr,
+    Alacritty,
 }
 
 impl Multiplexer {
@@ -44,6 +45,13 @@ impl Multiplexer {
 
         if env::var("HERDR_ENV").is_ok_and(|x| x == "1") {
             return Some(Self::Herdr);
+        }
+
+        // Alacritty has no panes, but its IPC socket is set for every
+        // instance with IPC enabled (the default), so a new window works
+        // as a fallback multiplexer.
+        if env::var("ALACRITTY_SOCKET").is_ok() {
+            return Some(Self::Alacritty);
         }
 
         None
@@ -87,6 +95,10 @@ impl Multiplexer {
                 command = Command::new("kitty");
                 command.args(["@", "--to", kitty_listen_on.as_str()]);
                 command.arg("launch").args(kitty_launch_args());
+            }
+            Multiplexer::Alacritty => {
+                command = Command::new("alacritty");
+                command.args(["msg", "create-window", "-e"]);
             }
         }
 
